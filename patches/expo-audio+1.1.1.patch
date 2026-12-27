@@ -1,0 +1,63 @@
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+index 320062e..8446bab 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+@@ -44,6 +44,9 @@ class AudioPlayer(
+   ExoPlayer.Builder(context)
+     .setLooper(context.mainLooper)
+     .setAudioAttributes(AudioAttributes.DEFAULT, false)
++    // Pause when headphones or a Bluetooth device disconnect, instead of
++    // switching to the loudspeaker (patched by kurishimy, see patches/).
++    .setHandleAudioBecomingNoisy(true)
+     .setSeekForwardIncrementMs(SEEK_JUMP_INTERVAL_MS)
+     .setSeekBackIncrementMs(SEEK_JUMP_INTERVAL_MS)
+     .build(),
+diff --git a/node_modules/expo-audio/ios/MediaController.swift b/node_modules/expo-audio/ios/MediaController.swift
+index 2dd3fb2..f97c347 100644
+--- a/node_modules/expo-audio/ios/MediaController.swift
++++ b/node_modules/expo-audio/ios/MediaController.swift
+@@ -130,6 +130,12 @@ class MediaController {
+   }
+ 
+   private func enableRemoteCommands(options: LockScreenOptions?) {
++    // Drop the handlers a previously active player registered. Without this
++    // every activation adds another set, so after a second player the
++    // toggle command fires twice (a no-op) and each skip jumps twice as far
++    // (patched by kurishimy, see patches/).
++    removeAllRemoteCommandTargets()
++
+     remoteCommandCenter.playCommand.addTarget { [weak self] _ in
+       guard let player = self?.activePlayer else {
+         return .commandFailed
+@@ -209,6 +215,15 @@ class MediaController {
+     remoteCommandCenter.skipBackwardCommand.isEnabled = options?.showSeekBackward ?? false
+   }
+ 
++  private func removeAllRemoteCommandTargets() {
++    remoteCommandCenter.playCommand.removeTarget(nil)
++    remoteCommandCenter.pauseCommand.removeTarget(nil)
++    remoteCommandCenter.togglePlayPauseCommand.removeTarget(nil)
++    remoteCommandCenter.changePlaybackPositionCommand.removeTarget(nil)
++    remoteCommandCenter.skipForwardCommand.removeTarget(nil)
++    remoteCommandCenter.skipBackwardCommand.removeTarget(nil)
++  }
++
+   private func disableRemoteCommands() {
+     remoteCommandCenter.playCommand.isEnabled = false
+     remoteCommandCenter.pauseCommand.isEnabled = false
+@@ -217,12 +232,8 @@ class MediaController {
+     remoteCommandCenter.skipForwardCommand.isEnabled = false
+     remoteCommandCenter.skipBackwardCommand.isEnabled = false
+     
+-    // Remove event targets
+-    remoteCommandCenter.playCommand.removeTarget(self);
+-    remoteCommandCenter.pauseCommand.removeTarget(self);
+-    remoteCommandCenter.togglePlayPauseCommand.removeTarget(self);
+-    remoteCommandCenter.changePlaybackPositionCommand.removeTarget(self);
+-    remoteCommandCenter.skipForwardCommand.removeTarget(self);
+-    remoteCommandCenter.skipBackwardCommand.removeTarget(self);
++    // The handlers are closures, not targets on self, so removeTarget(self)
++    // never removed them.
++    removeAllRemoteCommandTargets()
+   }
+ }

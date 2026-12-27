@@ -11,7 +11,8 @@ import { Ionicons } from "@expo/vector-icons";
 import LessonPlayer from "@/features/lesson/components/LessonPlayer";
 import { useViewMode } from "@/features/lesson/hooks/useViewMode";
 import { loadChapter } from "@/content/chapters/registry";
-import { colors } from "@/theme/colors";
+import type { Palette } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/theme/useTheme";
 import { useProgress } from "@/features/progress/progressStore";
 import { es } from "@/i18n/es";
 
@@ -27,18 +28,20 @@ export default function LessonScreen() {
   );
   const { viewMode, cycleViewMode, nextModeLabel } = useViewMode();
   const progress = useProgress();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const screenOptions = {
     title: es.lesson.chapterLabel(
       chapter ? chapter.meta.chapterNumber : resolvedChapterId,
     ),
     headerShadowVisible: false,
-    headerTintColor: colors.primary,
+    headerTintColor: colors.accentText,
     headerStyle: { backgroundColor: colors.background },
     headerTitleStyle: { color: colors.textPrimary },
     headerRight: () => (
       <TouchableOpacity onPress={cycleViewMode} style={styles.switchButton}>
-        <Ionicons name="swap-horizontal" size={16} color={colors.primary} />
+        <Ionicons name="swap-horizontal" size={16} color={colors.accentText} />
         <Text style={styles.switchButtonText}>{nextModeLabel}</Text>
       </TouchableOpacity>
     ),
@@ -84,31 +87,32 @@ export default function LessonScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  centerContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    backgroundColor: colors.background,
-  },
-  errorText: {
-    fontSize: 16,
-    color: colors.textMuted,
-    textAlign: "center",
-  },
-  switchButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.primaryLight,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-  },
-  switchButtonText: {
-    color: colors.primary,
-    fontWeight: "600",
-    fontSize: 13,
-    marginLeft: 5,
-  },
-});
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    centerContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 24,
+      backgroundColor: colors.background,
+    },
+    errorText: {
+      fontSize: 16,
+      color: colors.textMuted,
+      textAlign: "center",
+    },
+    switchButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.primaryLight,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderRadius: 16,
+    },
+    switchButtonText: {
+      color: colors.accentText,
+      fontWeight: "600",
+      fontSize: 13,
+      marginLeft: 5,
+    },
+  });

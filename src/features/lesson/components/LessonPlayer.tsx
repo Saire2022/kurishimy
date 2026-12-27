@@ -11,7 +11,8 @@ import { useAudioPlayer, type NowPlayingInfo } from "@/hooks/useAudioPlayer";
 import LanguageTextWord from "@/features/lesson/components/LanguageTextWord";
 import PlaybackControls from "@/features/playback/components/PlaybackControls";
 import Separator from "@/components/ui/Separator";
-import { colors } from "@/theme/colors";
+import type { Palette } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/theme/useTheme";
 import {
   resumePositionMs,
   type ChapterProgress,
@@ -44,6 +45,8 @@ export default function LessonPlayer({
   viewMode,
   savedProgress,
 }: LessonPlayerProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   // Fixed at mount: the saved progress changes as this very session writes it.
   const [resumeFromMs] = useState(() =>
     resumePositionMs(savedProgress, chapter.meta.durationMs),
@@ -201,58 +204,59 @@ export default function LessonPlayer({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    paddingTop: 8,
-    backgroundColor: colors.background,
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: colors.background,
-  },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: colors.textMuted,
-  },
-  errorText: {
-    fontSize: 16,
-    color: colors.stop,
-    textAlign: "center",
-    paddingHorizontal: 24,
-  },
-  contentContainer: {
-    flex: 1,
-  },
-  languageSection: {
-    flex: 1,
-  },
-  controlsContainer: {
-    marginTop: 12,
-  },
-  resumeNotice: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: colors.primaryLight,
-  },
-  resumeText: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: colors.textPrimary,
-  },
-  resumeAction: {
-    marginLeft: 12,
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.primary,
-  },
-});
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      padding: 16,
+      paddingTop: 8,
+      backgroundColor: colors.background,
+    },
+    centerContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.background,
+    },
+    loadingText: {
+      marginTop: 16,
+      fontSize: 16,
+      color: colors.textMuted,
+    },
+    errorText: {
+      fontSize: 16,
+      color: colors.stop,
+      textAlign: "center",
+      paddingHorizontal: 24,
+    },
+    contentContainer: {
+      flex: 1,
+    },
+    languageSection: {
+      flex: 1,
+    },
+    controlsContainer: {
+      marginTop: 12,
+    },
+    resumeNotice: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      borderRadius: 12,
+      backgroundColor: colors.primaryLight,
+    },
+    resumeText: {
+      flexShrink: 1,
+      fontSize: 14,
+      color: colors.textPrimary,
+    },
+    resumeAction: {
+      marginLeft: 12,
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.accentText,
+    },
+  });

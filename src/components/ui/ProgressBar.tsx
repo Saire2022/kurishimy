@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { colors } from "@/theme/colors";
+import type { Palette } from "@/theme/colors";
+import { useThemedStyles } from "@/theme/useTheme";
 
 interface ProgressBarProps {
   /** How full the bar is, from 0 to 1. */
@@ -8,6 +9,7 @@ interface ProgressBarProps {
 }
 
 export function ProgressBar({ fraction }: ProgressBarProps) {
+  const styles = useThemedStyles(createStyles);
   const clamped = Math.min(1, Math.max(0, fraction));
   return (
     <View
@@ -20,16 +22,17 @@ export function ProgressBar({ fraction }: ProgressBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  track: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.sliderTrack,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: 2,
-    backgroundColor: colors.primary,
-  },
-});
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    track: {
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.sliderTrack,
+      overflow: "hidden",
+    },
+    fill: {
+      height: "100%",
+      borderRadius: 2,
+      backgroundColor: colors.primary,
+    },
+  });

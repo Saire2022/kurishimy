@@ -1,7 +1,8 @@
 import React, { useRef, useEffect } from "react";
 import { Text, StyleSheet, ScrollView } from "react-native";
 import type { WordTiming } from "@/types/lesson";
-import { colors } from "@/theme/colors";
+import type { Palette } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/theme/useTheme";
 import { findActiveSentenceIndex } from "@/utils/findActiveSentenceIndex";
 
 /** How long auto-scroll stays paused after the user scrolls manually. */
@@ -25,6 +26,8 @@ export default function LanguageTextWord({
   isPlaying,
   onWordPress,
 }: LanguageTextWordProps) {
+  const { scheme } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const currentTimeInSeconds = currentTime / 1000;
   const scrollRef = useRef<ScrollView>(null);
   const offsetsRef = useRef<Record<number, number>>({});
@@ -127,6 +130,7 @@ export default function LanguageTextWord({
       onLayout={(e) => {
         viewportHeightRef.current = e.nativeEvent.layout.height;
       }}
+      indicatorStyle={scheme === "dark" ? "white" : "black"}
       onScrollBeginDrag={() => {
         lastUserScrollAtRef.current = Date.now();
       }}
@@ -184,40 +188,41 @@ export default function LanguageTextWord({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 8,
-  },
-  content: {
-    padding: 16,
-    paddingBottom: 32,
-  },
-  sentence: {
-    alignSelf: "flex-start",
-    fontSize: 19,
-    lineHeight: 30,
-    color: colors.textPrimary,
-    marginBottom: 10,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  completed: {
-    color: colors.completedWord,
-  },
-  // Background box shown on the active sentence only while paused, as a
-  // bookmark of where playback stopped.
-  pausedActive: {
-    backgroundColor: colors.activeWordBg,
-  },
-  // Colour alone marks the read portion: changing weight mid-sentence would
-  // widen the glyphs and reflow the paragraph on every playback tick.
-  read: {
-    color: colors.activeWord,
-  },
-  unread: {
-    color: colors.textPrimary,
-  },
-});
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+    },
+    content: {
+      padding: 16,
+      paddingBottom: 32,
+    },
+    sentence: {
+      alignSelf: "flex-start",
+      fontSize: 19,
+      lineHeight: 30,
+      color: colors.textPrimary,
+      marginBottom: 10,
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+    },
+    completed: {
+      color: colors.completedWord,
+    },
+    // Background box shown on the active sentence only while paused, as a
+    // bookmark of where playback stopped.
+    pausedActive: {
+      backgroundColor: colors.activeWordBg,
+    },
+    // Colour alone marks the read portion: changing weight mid-sentence would
+    // widen the glyphs and reflow the paragraph on every playback tick.
+    read: {
+      color: colors.activeWord,
+    },
+    unread: {
+      color: colors.textPrimary,
+    },
+  });

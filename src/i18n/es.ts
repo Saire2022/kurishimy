@@ -28,6 +28,16 @@ export const es = {
     speedLabel: (rate: string) => `Velocidad de reproducción: ${rate}`,
     speedHint: "Cambia a la siguiente velocidad",
   },
+  theme: {
+    modes: {
+      system: "Automático",
+      light: "Claro",
+      dark: "Oscuro",
+    },
+    /** Read by screen readers; `mode` is one of `modes`. */
+    label: (mode: string) => `Tema: ${mode}`,
+    hint: "Cambia al siguiente tema",
+  },
   viewModes: {
     kichwa: "Kichwa",
     spanish: "Español",

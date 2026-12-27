@@ -3,7 +3,8 @@ import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { formatTime } from "@/utils/formatTime";
-import { colors } from "@/theme/colors";
+import type { Palette } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/theme/useTheme";
 import { es } from "@/i18n/es";
 import {
   formatPlaybackRate,
@@ -34,6 +35,8 @@ export default function PlaybackControls({
   playbackRate,
   onCyclePlaybackRate,
 }: PlaybackControlsProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <View style={styles.sliderRow}>
@@ -65,7 +68,7 @@ export default function PlaybackControls({
           <Ionicons
             name={isPlaying ? "pause" : "play"}
             size={30}
-            color={colors.background}
+            color={colors.onPrimary}
             style={isPlaying ? undefined : styles.playIcon}
           />
         </TouchableOpacity>
@@ -105,81 +108,82 @@ export default function PlaybackControls({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  sliderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  slider: {
-    flex: 1,
-    height: 32,
-  },
-  timeText: {
-    fontSize: 13,
-    color: colors.textMuted,
-    marginLeft: 8,
-    fontVariant: ["tabular-nums"],
-  },
-  controlsRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 4,
-  },
-  skipButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    marginHorizontal: 20,
-  },
-  playButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  playIcon: {
-    marginLeft: 3,
-  },
-  // Pinned to the right edge so the transport buttons stay centred. The
-  // fixed width fits "0.75×" and keeps the pill from resizing between speeds.
-  rateButton: {
-    position: "absolute",
-    right: 0,
-    width: 58,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: colors.divider,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rateButtonActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryLight,
-  },
-  rateText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.textSecondary,
-    fontVariant: ["tabular-nums"],
-  },
-  rateTextActive: {
-    color: colors.primary,
-  },
-});
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 10,
+      elevation: 6,
+    },
+    sliderRow: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    slider: {
+      flex: 1,
+      height: 32,
+    },
+    timeText: {
+      fontSize: 13,
+      color: colors.textMuted,
+      marginLeft: 8,
+      fontVariant: ["tabular-nums"],
+    },
+    controlsRow: {
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 4,
+    },
+    skipButton: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: "center",
+      justifyContent: "center",
+      marginHorizontal: 20,
+    },
+    playButton: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    playIcon: {
+      marginLeft: 3,
+    },
+    // Pinned to the right edge so the transport buttons stay centred. The
+    // fixed width fits "0.75×" and keeps the pill from resizing between speeds.
+    rateButton: {
+      position: "absolute",
+      right: 0,
+      width: 58,
+      height: 34,
+      borderRadius: 17,
+      borderWidth: 1,
+      borderColor: colors.divider,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    rateButtonActive: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryLight,
+    },
+    rateText: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.textSecondary,
+      fontVariant: ["tabular-nums"],
+    },
+    rateTextActive: {
+      color: colors.accentText,
+    },
+  });

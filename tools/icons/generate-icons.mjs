@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SRC = path.join(ROOT, "assets/images/logo.svg");
 const OUT = path.join(ROOT, "assets/images");
 
-/** Launcher background. Keep in sync with colors.brandDeep and app.json. */
+/** Launcher background. Keep in sync with brandDeep in src/theme/colors.ts and app.json. */
 const BRAND_DEEP = "#4A2C1A";
 
 /**

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import type { ChapterContent, ViewMode } from "@/types/lesson";
-import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { useAudioPlayer, type NowPlayingInfo } from "@/hooks/useAudioPlayer";
 import LanguageTextWord from "@/features/lesson/components/LanguageTextWord";
 import PlaybackControls from "@/features/playback/components/PlaybackControls";
 import Separator from "@/components/ui/Separator";
@@ -51,6 +51,14 @@ export default function LessonPlayer({
   const [showResumeNotice, setShowResumeNotice] = useState(resumeFromMs > 0);
 
   const playbackRate = usePlaybackRate();
+  const nowPlaying = useMemo<NowPlayingInfo>(
+    () => ({
+      title: chapter.meta.title,
+      artist: es.appName,
+      album: es.lesson.chapterLabel(chapter.meta.chapterNumber),
+    }),
+    [chapter.meta.title, chapter.meta.chapterNumber],
+  );
 
   const {
     isPlaying,
@@ -61,7 +69,7 @@ export default function LessonPlayer({
     error,
     playPause,
     seek,
-  } = useAudioPlayer(chapter.audio, resumeFromMs, playbackRate);
+  } = useAudioPlayer(chapter.audio, resumeFromMs, playbackRate, nowPlaying);
 
   useSaveProgress({
     chapterId: chapter.meta.id,
